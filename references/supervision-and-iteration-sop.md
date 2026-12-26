@@ -33,20 +33,20 @@ Every manuscript compiled under `SLRbyISS` **MUST MEET OR EXCEED** the following
   4. Critique of naive or monolithic explanations (e.g., why pure propaganda/oligarchy models fail).
   5. The frozen Research Questions (flexible: 1, 2, 3, or 4–5 RQs as ratified by the researcher in Stage 0).
 * **Section 2 (Methodology)**: Minimum 700–1,000 words. Must contain:
-  1. PRISMA 2020 protocol compliance and search strings.
-  2. Deduplication and eligibility criteria.
-  3. ARIS 3-tier citation verification and full-text retrieval.
+  1. PRISMA 2020 protocol compliance, Boolean search strings, and optional upstream bibliometric discovery/snowballing log.
+  2. Deduplication, eligibility criteria, and **Layer 0 Multi-Source Retraction Double-Check** log (`02b_retraction_audit.md` — explicitly reporting retracted exclusions, e.g., $n = 0$ or $n = X$).
+  3. ARIS 3-tier citation verification, full-text retrieval, and **Indicator Coverage Funnel disclosure** whenever any indicator has <100% verified full text (`coverage_funnel_report.md`).
   4. **Table 1: Methodological Quality Appraisal (MMAT 2018 / Risk of Bias Matrix)** evaluating 100% of included studies across quantitative, qualitative, and computational categories.
-  5. Publication bias and database indexing analysis.
+  5. Publication bias (e.g., funnel plot / Egger's test if meta-analysis is enabled) and database indexing analysis.
 * **Section 3 (Results & Thematic Synthesis)**: Minimum 1,800–2,500 words. Must contain:
   1. Opening overview and **Table 2: Synthesis Taxonomy of Primary Mechanisms**.
   2. Deep in-sentence cross-comparison. **Every subsection must have at least 3–5 dense analytical paragraphs (minimum 400–600 words per subsection)**. Single-paragraph subsections are strictly forbidden.
   3. **Table 3: Comparative Dimensions / Cross-Case Matrix** (comparing models, modalities, or regional manifestations).
   4. Dedicated conceptual framework diagram (ASCII diagram in text + standalone vector SVG figure).
 * **Section 4 (Discussion & Future Agenda)**: Minimum 900–1,300 words. Must contain:
-  1. Theoretical contributions and critique of WEIRD or conventional assumptions.
+  1. Theoretical contributions, critique of WEIRD or conventional assumptions, and explicit verdict on the anchor theory/paper if running in `enrichment` or `falsification` mode.
   2. **Section 4.1: Mandatory Formal Testable Propositions ($P_1, P_2, P_3, P_4$)**: Each proposition must state: (a) Proposition Title & Formal Hypothesis, (b) Causal Mechanism & Socio-Psychological Rationale, (c) Moderating Conditions, and (d) Suggested Empirical Testing Methodology.
-  3. **Table 4: 4-Pillar Future Empirical Research Agenda Matrix**.
+  3. **Section 4.2: Evidence-Driven Future Research Agenda** + **Table 4: 4-Pillar Future Empirical Research Agenda Matrix**: Every proposed future study MUST explicitly trace back to concrete corpus signals (Tier C/D coverage deficits with root cause `access` vs. `scarcity`, unresolved contradictions / high $I^2$, enrichment/falsification anomalies, or geographic/methodological skew) — generic closing statements are prohibited.
 * **Section 5 (Conclusion)**: Minimum 300–500 words on governance, democratic resilience, or practical implications.
 * **Section 6 (References)**: Complete 100% APA 7th format sorted alphabetically.
 

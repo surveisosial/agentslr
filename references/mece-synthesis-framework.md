@@ -34,11 +34,11 @@ Organize primary studies into branches that are **Mutually Exclusive, Collective
 >    - Keterbatasan / *boundary condition* spesifik paper tersebut.
 > 4. **Audit Keunikan Otomatis**: Sebelum lanjut ke penulisan bab (Stage 6), sistem wajib memverifikasi bahwa **0% baris di dalam `data_extraction_matrix.json` memiliki teks `key_finding` atau `methodology` yang identik satu sama lain**.
 
-Extract every included study into a structured comparison table:
+Extract every included study into a structured comparison table (include the `Anchor Alignment` column whenever `epistemological_mode` is `enrichment` or `falsification`):
 
-| Study [ID/Ref] | Year | Paradigm / Category | Specific Method & Sample ($N$) | Dataset / Context | Primary Evaluation Metric(s) | Specific Empirical Finding | Unresolved Limitation / Boundary Condition |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `[S01]` | 2024 | ... | ... | ... | ... | ... | ... |
+| Study [ID/Ref] | Year | Paradigm / Category | Specific Method & Sample ($N$) | Dataset / Context | Primary Evaluation Metric(s) | Specific Empirical Finding | Anchor Alignment (`CORROBORATES` / `EXTENDS` / `QUALIFIES` / `FALSIFIES` / `NULL_EFFECT`) | Unresolved Limitation / Boundary Condition |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `[S01]` | 2024 | ... | ... | ... | ... | ... | ... | ... |
 
 ---
 
@@ -52,8 +52,14 @@ A high-impact SLR does not gloss over contradictions between papers; it illumina
      * Hardware & latency budget.
      * Evaluation metrics (e.g., micro-F1 vs. macro-F1, peak memory vs. average throughput).
 2. **Condition-Based Resolution**: Explain *under what boundary conditions* each claim holds true.
-3. **The 3-Dimensional Future Research Agenda**:
-   - For every major branch in the taxonomy, articulate:
-     1. *Theoretical / Algorithmic Open Problem* (what mathematics or modeling is missing).
-     2. *Empirical / Benchmark Open Problem* (what testbeds or datasets are lacking).
-     3. *Deployment / Industrial Open Problem* (scalability, privacy, ethics, cost).
+3. **The Evidence-Driven Future Research Agenda (No Generic Boilerplate)**:
+   Every priority item inside **Future Research Agenda** MUST trace directly to concrete empirical signals found in the corpus — never generic closing remarks like *"more research is needed"*. Trace each recommendation to at least one of these **4 Corpus Signals**:
+   - **Signal 1 — Coverage Funnel Deficits (Tier C / Tier D)**: Explicitly specify whether the gap is caused by an *Access Barrier* (recommend obtaining institutional full-text access / replication extraction) or *True Literature Scarcity* (recommend new primary fieldwork/experiments).
+   - **Signal 2 — Unresolved Contradictions & High Heterogeneity ($I^2 > 50\%$)**: Identify conflicting findings across branches and propose moderator tests or harmonized benchmarks to resolve them.
+   - **Signal 3 — Enrichment / Falsification Residual Anomalies**: Highlight boundary conditions where the anchor theory/paper breaks down (`QUALIFIES` / `FALSIFIES` / `NULL_EFFECT`) and specify follow-up falsification or extension studies.
+   - **Signal 4 — Methodological & Geographic Skew**: Pinpoint over-represented WEIRD samples, cross-sectional designs, or missing longitudinal/causal evaluations.
+
+   Also articulate across the 3 classic dimensions for each major branch in the taxonomy:
+   1. *Theoretical / Algorithmic Open Problem* (what conceptual or mathematical modeling is missing).
+   2. *Empirical / Benchmark Open Problem* (what testbeds, datasets, or longitudinal cohorts are lacking).
+   3. *Deployment / Policy Open Problem* (scalability, equity, privacy, ethics, cost).

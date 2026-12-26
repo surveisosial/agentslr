@@ -57,6 +57,17 @@ The agent **MUST** call the native interactive tool `ask_question` to render an 
 * **Question 1 (Empirical Specificity)**: What real-world manifestation or case archetype anchors the review?
 * **Question 2 (Theoretical Paradigm)**: Which theoretical frameworks will be critically mobilized (e.g., System Justification, Cognitive Heuristics, Indigenous Cultural Psychology, Affective Politics)?
 * **Question 3 (Primary Academic Contribution)**: Is the goal to resolve a debate (e.g., Top-down narrative manipulation vs. Bottom-up psychological demand), build an integrative conceptual model, or challenge Western-centric (WEIRD) biases?
+* **Question 4 (MANDATORY CHECK: Epistemological Orientation — Enrichment vs. Falsification)**: *"Arah epistemologis tinjauan literatur ini ingin diarahkan ke mana?"*
+  * **Modal Options**:
+    1. `(Recommended)` Eksploratif / Pemetaan Lanskap (Standard PRISMA Taxonomy & Synthesis).
+    2. **Enrichment** (Memperkaya, memperluas, atau memodifikasi teori/paper acuan tertentu dengan bukti empiris baru).
+    3. **Falsifikasi** (Menguji, menantang, atau memfalsifikasi klaim/asumsi teori/paper acuan tertentu dengan bukti tandingan).
+  * **System Action**: Lock `epistemological_mode` (`standard` | `enrichment` | `falsification`) and `anchor_theory_or_paper` in `00_research_brief.md`. In `enrichment` or `falsification` mode, Stage 1 search queries MUST explicitly include counter-evidence/replication keywords and Stage 5 extraction MUST classify each study's alignment with the anchor theory/paper.
+* **Question 5 (Analytical Depth: Qualitative MECE vs. Statistical Meta-Analysis)**: *"Sejauh mana kedalaman analisis output yang dibutuhkan untuk review ini?"*
+  * **Modal Options**:
+    1. `(Recommended)` Sintesis Kualitatif MECE + Pemetaan Bibliometrik di Hulu (Pencarian & *snowballing* paper).
+    2. Sintesis MECE + Pemetaan Bibliometrik + **Meta-Analisis Statistik Kuantitatif** (*effect size*, $I^2$, *forest plot*, *funnel plot* — khusus jika studi primer melaporkan metrik kuantitatif yang sebanding).
+  * **System Action**: Lock `meta_analysis_enabled` (`true` | `false`) in `00_research_brief.md`.
 
 ### Round 3: Mandatory Modal Popup for RQ Confirmation & Finalization (Flexible 1–5 RQs)
 > **CRITICAL RULE**: The agent MUST NOT merely print proposed RQs in plain chat text and assume approval. The agent **MUST trigger a dedicated interactive modal popup (`ask_question`)** specifically prompting the researcher to formally vote on, refine, or approve the Research Questions.
@@ -89,6 +100,7 @@ The manuscript **MUST ALWAYS FOLLOW THE CANONICAL 5-SECTION JOURNAL ARCHITECTURE
 ## 5. Exit Criteria for Stage 0
 Stage 0 is strictly complete only when the user explicitly signs off on:
 1. Working Title & Target Journal Tier.
-2. The Central Research Tension / Debate.
-3. The Frozen Research Questions (RQs — flexible: 1, 2, 3, or 4–5 RQs as approved by the researcher).
-4. The Inclusion/Exclusion (I/E) boundary limits.
+2. The Central Research Tension / Debate, **Epistemological Mode** (`standard` | `enrichment` | `falsification`), and `anchor_theory_or_paper` (if applicable).
+3. Analytical Depth (`meta_analysis_enabled`: `true` | `false`).
+4. The Frozen Research Questions (RQs — flexible: 1, 2, 3, or 4–5 RQs as approved by the researcher).
+5. The Inclusion/Exclusion (I/E) boundary limits.

@@ -1,6 +1,6 @@
 ---
 name: agentslr
-description: "Indonesian Social Survey (ISS) Q1-grade Systematic Literature Review engine compliant with PRISMA 2020. Features mandatory interactive 'Grill-Me' modal scoping, multi-database retrieval (OpenAlex, PubMed, Europe PMC, arXiv, Semantic Scholar, Local/Zotero), ARIS 3-layer citation & context verification, HKUST MECE synthesis & in-sentence cross-comparison, legal Unpaywall OA resolution, and strict De-AI academic tone calibration. Use when planning, executing, screening, or writing a systematic review, scoping review, or survey paper targeting premier journals (IEEE, ACM, Elsevier, Springer, Wiley, Taylor & Francis)."
+description: "Indonesian Social Survey (ISS) Q1-grade Systematic Literature Review engine compliant with PRISMA 2020. Features mandatory interactive 'Grill-Me' modal scoping (including Enrichment vs. Falsification mode), upstream bibliometric discovery & paper mapping, multi-source Retraction Double-Check Gate, 100% Full-Text Hard-Stop Gate with optional 4-Tier Indicator Coverage Funnel, MECE synthesis & optional Statistical Meta-Analysis (forest/funnel plots, I2), Evidence-Driven Future Research Agenda, legal Unpaywall OA resolution, and strict De-AI academic tone calibration."
 license: MIT
 ---
 
@@ -44,7 +44,11 @@ flowchart TD
      - Inquire about domain, target Q1 journal, research urgency, and **whether the researcher already has foundational paradigm/seed reference papers**.
      - **Mandatory Target Language Check (`ask_question`)**: Inquire whether the manuscript must be written in **100% Academic English (Standard for Q1 International Journals like Wiley/Elsevier)** or **Bahasa Indonesia (Standard for SINTA/Thesis)**. Lock this parameter in `00_research_brief.md`. If English is chosen, 100% of the manuscript text must be written in academic English, regardless of the chat prompt language.
      - **Auto-Provisioning**: Agent automatically creates the folder `<Project_Dir>/paradigma/` (e.g. `Riset 2/paradigma/`) as a dedicated intake folder where the researcher can drop their anchor PDFs, theoretical frameworks, or notes to serve as the baseline foundation for retrieving new literature.
-   - **Round 2 (Modal)**: Theoretical lens (Social/cognitive/cultural paradigms) and core academic debates synthesized from the seed papers.
+   - **Round 2 (Modal)**:
+     - Theoretical lens (Social/cognitive/cultural paradigms) and core academic debates synthesized from the seed papers.
+     - **Epistemological Orientation**: Select `standard` (landscape mapping), **`enrichment`** (extending/enriching a specific anchor theory/paper), or **`falsification`** (testing/falsifying claims of an anchor theory/paper with counter-evidence).
+     - **Analytical Depth**: Select `Qualitative MECE + Upstream Bibliometric Mapping` or `MECE + Bibliometric Mapping + Quantitative Statistical Meta-Analysis`.
+     - Lock `epistemological_mode`, `anchor_theory_or_paper`, and `meta_analysis_enabled` in `00_research_brief.md`.
    - **Round 3 (MANDATORY MODAL POPUP: Konfirmasi Jumlah & Formulasi Research Questions / RQs)**:
      - Dedicated `ask_question` modal popup specifically titled *"Konfirmasi & Finalisasi Research Questions (RQs)"* to ensure the researcher actively approves or refines the RQs before search retrieval. Never assume RQ approval via plain chat text.
      - **Flexible RQ Count (1 to 5 RQs)**: The number of RQs is **NOT rigidly locked to 3**. It adapts to the study's scope and researcher preference:
@@ -53,12 +57,13 @@ flowchart TD
        * **4–5 RQs (Comprehensive Multi-Stage Process)**: e.g., separating Antecedents, Mediating Mechanisms, Downstream Outcomes, Methodological Biases, and Policy/Intervention Efficacy.
 4. **Establish a priori I/E Criteria**: Follow `references/prisma-2020-protocol.md`. Obtain user confirmation before proceeding.
 
-### Stage 1: Exhaustive Retrieval & Triangulation
+### Stage 1: Exhaustive Retrieval, Upstream Bibliometric Discovery & Triangulation
 Construct explicit Boolean search strings for primary scholarly databases:
 * **OpenAlex API** (`literature-search-openalex`): Primary multidisciplinary index.
 * **arXiv API** (`literature-search-arxiv`): State-of-the-art preprints.
 * **Europe PMC & PubMed** (`literature-search-europepmc`, `pubmed-database`): Life sciences / medical domain.
 * **Local Paper Library**: Check `./papers/` or `./literature/` using ARIS `research-lit` protocol.
+* **Optional Upstream Bibliometric Discovery** (`references/bibliometric-discovery-and-meta-analysis.md`): Run 1-round backward/forward citation snowballing from `paradigma/` seed papers via OpenAlex, inspect keyword co-occurrence clusters, and optionally export RIS/BibTeX for VOSviewer/bibliometrix mapping so key papers are not missed.
 * Log: Query string, date of search, total hits per database.
 
 ### Stage 2: Deduplication, Full-Corpus Screening, & EndNote Library
@@ -93,14 +98,19 @@ Construct explicit Boolean search strings for primary scholarly databases:
      1. `(Recommended) Jeda Pipeline & Buka Dashboard: Saya akan mengunduh [Z] paper yang terkunci satu per satu via Dashboard/akses kampus ke folder papers/. Tunggu sampai saya konfirmasi file sudah lengkap.`
      2. `Coba cari & unduh ulang otomatis via repositori preprint alternatif (Unpaywall / OSF / arXiv / PMC / Institutional Repository) terlebih dahulu`
      3. `Keluarkan [Z] paper yang tidak dapat diakses dari sintesis (catat secara jujur di PRISMA 2020 sebagai 'Reports not retrieved: n = [Z]'), dan hanya proses [X] paper yang memiliki Full-Text PDF terverifikasi di folder papers/.`
+     4. `Aktifkan Mode Corong Kelengkapan per Indikator (4-Tier Graduated Coverage Funnel): petakan persentase full-text per indikator, tandai akar masalah ('access' vs 'scarcity'), kecualikan indikator Tier D (<50%) dari kesimpulan/meta-analisis utama, dan alihkan otomatis ke Future Research Agenda.`
+7. **Mandatory Layer 0 Retraction Double-Check Gate**:
+   - Before proceeding to full-text synthesis, run `scripts/check_retracted_papers.py` to double-check every included DOI across **OpenAlex**, **Crossref**, **Europe PMC**, and optional local **Retraction Watch CSV**.
+   - Any `RETRACTED` publication MUST be purged immediately and logged in PRISMA 2020 as *"Excluded: Retracted publication (n = X)"*. Any `EXPRESSION_OF_CONCERN` must be flagged for explicit researcher review.
 
 ### Stage 3: Full-Text Access, Verification & Resumption Protocol
 Setelah peneliti mengonfirmasi telah mengunduh berkas PDF secara manual ke `./papers/` (atau memilih opsi eksklusi PRISMA yang jujur):
 1. Jalankan skrip verifikasi fisik pada direktori `./papers/` (pastikan setiap file berukuran wajar dan memiliki header `%PDF` asli, bukan halaman HTML error/login).
 2. Perbarui status di Dashboard dan `00_DOWNLOAD_MANIFEST.md`. Jika masih ada yang terlewat, beri tahu peneliti daftar spesifik yang belum masuk.
 
-### Stage 4: Three-Layer Citation & Context Verification
+### Stage 4: Four-Layer Citation, Retraction & Context Verification
 Apply the ARIS + HKUST verification rules (`references/citation-verification.md`):
+* **Layer 0 (Multi-Source Retraction Double-Check)**: Run `scripts/check_retracted_papers.py` (OpenAlex + Crossref + Europe PMC + optional Retraction Watch CSV). Zero tolerance for retracted papers.
 * **Layer 1 (Existence & Metadata)**: Match DOI, exact author list, year, and venue against canonical indexes.
 * **Layer 2 (Full-Text PDF Extraction & Metric Accuracy)**: Extract text directly from each local PDF in `./papers/` using `pymupdf` (`fitz`) or `pypdf` so that sample sizes ($N$), statistical metrics, and experimental designs match the primary paper 100%.
 * **Layer 3 (Context Appropriateness)**: Ensure the cited paper actually supports the claimed point in context. Any hallucinated or unconfirmable paper is immediately purged.
@@ -111,9 +121,10 @@ Apply the ARIS + HKUST verification rules (`references/citation-verification.md`
    - Setiap baris studi `[S01]` hingga `[Sxx]` di dalam `data_extraction_matrix.json` dan `04_data_extraction_matrix.md` **WAJIB** diekstrak secara individual dari pembacaan teks PDF full-text studi tersebut (mencantumkan ukuran sampel $N$ spesifik, desain instrumen unik, konteks negara/populasi, dan temuan empiris spesifik masing-masing paper).
    - **Audit Keunikan Matriks**: Sebelum lanjut ke Stage 6, jalankan pemeriksaan otomatis untuk memastikan **tidak boleh ada dua studi yang memiliki string `key_finding` atau `methodology` yang identik (duplikat template)**.
 2. Extract data into the structured **Data Extraction Matrix** (`references/mece-synthesis-framework.md`):
-   - `[Study ID] | [Year] | [Paradigm] | [Architecture/Method & Sample N] | [Dataset/Context] | [Specific Empirical Findings] | [Strengths] | [Boundary Conditions/Limitations]`
+   - `[Study ID] | [Year] | [Paradigm] | [Architecture/Method & Sample N] | [Dataset/Context] | [Specific Empirical Findings] | [Anchor Alignment: CORROBORATES/EXTENDS/QUALIFIES/FALSIFIES/NULL_EFFECT if Enrichment/Falsification] | [Strengths] | [Boundary Conditions/Limitations]`
 3. Cluster studies into a **MECE Taxonomy** (Mutually Exclusive, Collectively Exhaustive).
 4. Draft comparative narrative using **in-sentence cross-comparison** (no sequential paper-by-paper summaries). Highlight contradictions and resolve them through boundary condition analysis.
+5. **Stage 5B — Optional Statistical Meta-Analysis** (`references/bibliometric-discovery-and-meta-analysis.md`): If `meta_analysis_enabled: true` and quantitative effect sizes are extracted from verified full texts, run `scripts/run_meta_analysis.py` gated by `--coverage-summary` (`coverage_funnel_summary.json`). Only Tier A (100%) and Tier B (80–99%, with sensitivity check) enter primary pooled estimates; Tier C (50–79%) is exploratory only; Tier D (<50%) is excluded and rerouted to *Future Research Agenda*.
 
 ### Stage 6: Evidence-Gated Drafting & Non-Negotiable Quality Floors
 > **Strict Rule**: A Q1 SLR must not be an over-condensed summary or an 8-chapter university thesis. Follow `references/supervision-and-iteration-sop.md` and enforce the following floors:
@@ -123,7 +134,7 @@ Apply the ARIS + HKUST verification rules (`references/citation-verification.md`
      * `Section 1: Introduction` (integrated background, puzzle, tension, demarcation, RQs).
      * `Section 2: Review Methodology` (PRISMA 2020 protocol, search, eligibility, citation audit, and category-aggregated Table 1 MMAT).
      * `Section 3: Systematic Results and Thematic Synthesis` (Table 2 Taxonomy, 3–5 dense paragraphs per subsection, Model figure, Table 3 Comparative matrix).
-     * `Section 4: Testable Theoretical Propositions and Future Agenda` (Section 4.1 formal propositions $P_1$–$P_4$, Table 4 Roadmap).
+     * `Section 4: Testable Theoretical Propositions and Future Agenda` (Section 4.1 formal propositions $P_1$–$P_4$, **Section 4.2 Evidence-Driven Future Research Agenda** traced to Tier C/D coverage deficits, unresolved contradictions/$I^2$, enrichment/falsification anomalies, and methodological skew + Table 4 Roadmap).
      * `Section 5: Conclusion & Policy Implications`.
      * `References`: 100% complete APA 7th format sorted alphabetically.
 2. **Prose Volume & Density Floor**:
@@ -187,13 +198,19 @@ Follow the strict protocol in `references/supervision-and-iteration-sop.md`:
 
 ## Reference Guidelines & Helper Scripts
 - `scripts/compile_camera_ready_manuscript.py`: Canonical compiler enforcing 100% verbatim Markdown-to-PDF/DOCX/LaTeX parity and inline fluid-responsive SVG embedding.
+- `scripts/batch_download_and_verify_pdfs.py`: Batch PDF downloader and `%PDF-` magic-byte vault validator.
+- `scripts/check_retracted_papers.py`: Layer 0 multi-source retraction double-check gate (OpenAlex, Crossref, Europe PMC, optional Retraction Watch CSV).
+- `scripts/generate_coverage_funnel.py`: 4-Tier Indicator Coverage Funnel generator (SVG + Markdown + JSON meta-analysis gate).
+- `scripts/run_meta_analysis.py`: Pure-Python statistical meta-analysis engine (DerSimonian-Laird RE/FE, $Q$, $I^2$, $\tau^2$, leave-one-out, Egger's test, SVG forest & funnel plots).
 - `scripts/generate_prisma_svg.py`: Generator for collision-proof PRISMA 2020 flow diagram SVG.
 - `scripts/generate_endnote_library.py`: Generator for optional interactive EndNote-like screening dashboard.
-- `references/grill-me-sop.md`: Mandatory interactive interview SOP using `ask_question`.
+- `references/grill-me-sop.md`: Mandatory interactive interview SOP using `ask_question` (incl. Enrichment vs. Falsification & Meta-Analysis mode).
+- `references/indicator-coverage-funnel.md`: 4-Tier Graduated Indicator Coverage Funnel rules and root-cause tracking.
+- `references/bibliometric-discovery-and-meta-analysis.md`: Upstream bibliometric discovery/snowballing & downstream statistical meta-analysis specification.
 - `references/screening-transparency-sop.md`: 100% corpus transparency & EndNote library generation SOP.
 - `references/supervision-and-iteration-sop.md`: Quality floors, anti-premature acceptance barrier, and expansion pass.
 - `references/prisma-2020-protocol.md`: PRISMA 2020 checklist & flow tracking.
-- `references/citation-verification.md`: 3-layer anti-hallucination verification protocol.
-- `references/mece-synthesis-framework.md`: Taxonomy clustering & in-sentence cross-comparison.
+- `references/citation-verification.md`: Layer 0 retraction gate + 3-layer anti-hallucination verification protocol.
+- `references/mece-synthesis-framework.md`: Taxonomy clustering, anchor alignment, & evidence-driven future research agenda.
 - `references/unpaywall-resolver.md`: Legal open-access resolution cascade.
 - `references/de-ai-academic-tone.md`: Tone calibration & AI-tell elimination checklist.
